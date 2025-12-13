@@ -4,11 +4,8 @@ import LeadType from "./leadType";
 
 export interface LeadsAttributes {
     id: string;
-    lead_name: string;
     accountTypeId?: string | null;
-    lead_type_categories?: string | null;
-    website?: string | null;
-    phone?: string | null;
+    account_type_categories?: string | null;
     address?: string | null;
     city?: string | null;
     country?: string | null;
@@ -41,11 +38,14 @@ export interface LeadsAttributes {
     deleted_by?: string | null;
     deleted_at?: Date | null;
     is_deleted?: boolean;
+
     record_id?: string | null;
     account_owner_id?: string | null;
     account_name?: string | null;
     parent_account_id?: string | null;
     account_type?: string | null;
+    phone?: string | null;
+    website?: string | null;
     billing_street?: string | null;
     shipping_street?: string | null;
     billing_city?: string | null;
@@ -75,13 +75,10 @@ export interface LeadsAttributes {
     primary_specialty?: string | null;
     medical_license_number?: string | null;
     medical_license_expiration_date?: Date | null;
-
     npi_expiration?: Date | null;
     npi_lic_num?: string | null;
-
     billing_attention?: string | null;
     shipping_attention?: string | null;
-
     cencora_id?: string | null;
     besse_acc_id?: string | null;
 }
@@ -91,7 +88,7 @@ export interface LeadsCreationAttributes
         LeadsAttributes,
         | "id"
         | "accountTypeId"
-        | "lead_type_categories"
+        | "account_type_categories"
         | "website"
         | "phone"
         | "address"
@@ -174,11 +171,10 @@ export class Leads
     extends Model<LeadsAttributes, LeadsCreationAttributes>
     implements LeadsAttributes {
     id!: string;
-    lead_name!: string;
     accountTypeId?: string | null;
 
     // Existing fields
-    lead_type_categories?: string | null;
+    account_type_categories?: string | null;
     website?: string | null;
     phone?: string | null;
     address?: string | null;
@@ -280,7 +276,7 @@ Leads.init(
             primaryKey: true,
         },
 
-        lead_name: { type: DataTypes.STRING(150), allowNull: false },
+
 
         accountTypeId: {
             type: DataTypes.UUID,
@@ -289,7 +285,7 @@ Leads.init(
             onDelete: "SET NULL",
         },
 
-        lead_type_categories: { type: DataTypes.STRING(200), allowNull: true },
+        account_type_categories: { type: DataTypes.STRING(200), allowNull: true },
         website: { type: DataTypes.STRING(200), allowNull: true },
         phone: { type: DataTypes.STRING(20), allowNull: true },
         address: { type: DataTypes.STRING(255), allowNull: true },
