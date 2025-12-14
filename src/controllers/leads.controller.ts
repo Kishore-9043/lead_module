@@ -27,6 +27,24 @@ class LeadController {
     };
   });
 
+
+  createLeads = asyncHandler(async (req: Request) => {
+
+    if (!req.files || !req.files.file) {
+      throw new Error("No files were uploaded.");
+    }
+
+    const uploadedFile = req.files.file as fileUpload.UploadedFile;
+
+    const result = await leadsService.addBulkLeadsService(uploadedFile);
+
+    return {
+      message: "File uploaded successfully",
+      file: "",
+      result
+    };
+  });
+
   listLeads = asyncHandler(async (req: Request) => {
     const limit = Number(req.body.limit ?? 10);
     const page = Number(req.body.page ?? 1);
@@ -34,15 +52,9 @@ class LeadController {
     const userId = String(req.body.user_id ?? "");
 
     const filters = {
-      status: req.body.status
-        ? req.body.status.toString().split(",")
-        : undefined,
-      territory: req.body.territory
-        ? req.body.territory.toString().split(",")
-        : undefined,
-      assignee: req.body.assignee
-        ? req.body.assignee.toString().split(",")
-        : undefined,
+      status: req.body.status ? req.body.status.toString().split(",") : undefined,
+      territory: req.body.territory ? req.body.territory.toString().split(",") : undefined,
+      assignee: req.body.assignee ? req.body.assignee.toString().split(","): undefined,
     };
 
     const listLeads = await leadsService.listLeadsService(
@@ -63,8 +75,45 @@ class LeadController {
     };
   });
 
+  listExistLeads = asyncHandler(async (req: Request) => {
+    const limit = Number(req.body.limit ?? 10);
+    const page = Number(req.body.page ?? 1);
+    const searchQuery = (req.body.search ?? "").toString();
+    const userId = String(req.body.user_id ?? "");
+
+    const filters = {
+      status: req.body.status
+        ? req.body.status.toString().split(",")
+        : undefined,
+      territory: req.body.territory
+        ? req.body.territory.toString().split(",")
+        : undefined,
+      assignee: req.body.assignee
+        ? req.body.assignee.toString().split(",")
+        : undefined,
+    };
+
+    const listLeads = await leadsService.listExistLeadsService(
+      limit,
+      page,
+      searchQuery,
+      userId,
+      filters
+    );
+
+    if (!listLeads) {
+      throw new Error("Failed to fetch leads");
+    }
+
+    return {
+      message: "Leads fetched successfully",
+      listLeads,
+    };
+  });
+
   listLeadFilter = asyncHandler(async (req: Request) => {
-    const userId = String(req.query.user_id ?? "");
+
+    const userId = String(req.query.user_id);
 
     if (!userId) {
       throw new Error("User ID is required");
@@ -114,24 +163,107 @@ class LeadController {
   });
 
   updateMultiAssignee = asyncHandler(async (req: Request) => {
-    const leadId = req.params.id;
-    const updateData = req.body;
+    const { leadIds, userIds, updatedBy } = req.body;
+  
+    if (!leadIds || !userIds) {
+      throw new Error("leadIds, userIds, and updatedBy are required");
+    }
+  
+    const result = await leadsService.updateMultiAssigneeService(
+      leadIds,
+      userIds,
+      updatedBy
+    );
+  
+    return {
+      message: "Lead(s) updated successfully",
+      data: result.data,
+    };
+  });
+  
 
-    if (!leadId) {
-      throw new Error("Lead ID is required");
+
+  createLeadStages = asyncHandler(async (req: Request) => {
+    const roleId = req.body.roleId;
+    const payload = req.body;
+
+    if (!roleId) {
+      throw new Error("Role ID is required");
     }
 
-    const result = await leadsService.updateMultiAssigneeService(
-      leadId,
-      updateData
-    );
+    if (!payload.account_type || !payload.stage_of_lead) {
+      throw new Error("account_type and stage_of_lead are required");
+    }
+
+    const result =  await leadsService.createLeadStageService(roleId,payload);
 
     return {
-      message: "Lead updated successfully",
+      message: "Lead stages saved successfully",
+      data: result,
+    };
+  });
+
+
+  getLeadStages = asyncHandler(async (req: Request) => {
+    const roleId = req.query.roleId as string;
+    const accountType = req.query.account_type as string;
+
+    if (!roleId) {
+      throw new Error("Role ID is required");
+    }
+
+    if (!accountType) {
+      throw new Error("account_type is required");
+    }
+
+    const result =
+      await leadsService.getLeadStageByRoleAndAccountService(
+        roleId,
+        accountType
+      );
+
+    return {
+      message: "Lead stages fetched successfully",
+      data: result,
+    };
+  });
+
+  createLeadFromExisting = asyncHandler(async (req: Request) => {
+    const { existingLeadIds } = req.body;
+  
+    // If user info comes from auth middleware
+    const userId = (req as any)?.user?.id;
+  
+    if (!existingLeadIds) {
+      throw new Error("Existing Lead ID(s) are required");
+    }
+  
+    const result = await leadsService.createLeadFromExistingService({
+      existingLeadIds,
+      userId,
+    });
+  
+    return {
+      message: "Lead(s) created successfully",
+      count: result.count,
       data: result.data,
     };
   });
 
+  getLeadStageCounts = asyncHandler(async (req: Request) => {
+    const userId = (req as any)?.user?.id;
+
+    const accountType = req.query.account_type as string | undefined;
+
+
+    const result = await leadsService.leadStageCountService(userId, accountType);
+
+    return {
+      message: "Lead stage counts fetched successfully",
+      data: result.data,
+    };
+  });
+  
 
 
 }

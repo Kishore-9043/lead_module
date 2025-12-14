@@ -41,7 +41,7 @@ export async function saveUploadedFile(uploadedFile: fileUpload.UploadedFile): P
   const fullPath = path.join(uploadDir, uniqueName);
 
   await uploadedFile.mv(fullPath);
-  
+
   console.log("File saved at:", fullPath);
 
   return { uniqueName, fullPath };
@@ -97,14 +97,14 @@ export async function parseSheetToJSON(filePath: string): Promise<any[]> {
 
   const headersRaw = worksheet.getRow(1).values;
 
-  const headers: string[] = Array.isArray(headersRaw)  ? headersRaw.slice(1).map((h) => {
+  const headers: string[] = Array.isArray(headersRaw) ? headersRaw.slice(1).map((h) => {
     if (!h) return "";
     if (typeof h === "object" && "text" in h) return String(h.text);
     if (typeof h === "object" && "richText" in h) {
       return h.richText.map((t: any) => t.text).join("");
     }
     return String(h);
-  }):[];
+  }) : [];
 
 
   worksheet.eachRow((row, rowNumber) => {
@@ -129,40 +129,91 @@ export async function parseSheetToJSON(filePath: string): Promise<any[]> {
         rowData[header] = cell.value;
       }
     });
-  
+
     validateHeaders(headers)
 
+    // const modelObject = {
+    //   lead_name: rowData["Lead Name"] || null,
+    //   lead_type: rowData["Lead Type"] || null,
+    //   lead_type_categories: rowData["Category"] || null,
+    //   website: rowData["Website"] || null,
+    //   phone: rowData["Phone"] || null,
+    //   address: rowData["Address"] || null,
+    //   city: rowData["City"] || null,
+    //   country: rowData["Country"] || null,
+    //   primary_contact_name: rowData["Primary Contact Name"] || null,
+    //   primary_contact_title: rowData["Primary Contact Title"] || null,
+    //   primary_contact_email: rowData["Primary Contact Email"] || null,
+    //   primary_contact_phone: rowData["Primary Contact Phone"] || null,
+    //   gpo_idn_tag: rowData["GPO/IDN Tag"] || null,
+    //   notes: rowData["Notes"] || null,
+    //   lead_source: rowData["Lead Source"] || null,
+    //   territory: rowData["Territory"] || null,
+    //   potential_value: rowData["Potential Value"] ? parseFloat(rowData["Potential Value"]) : null,
+    //   designation: rowData["Designation"] || null,
+    //   alternate_phone: rowData["Alternate Phone"] || null,
+    //   industry: rowData["Industry"] || null,
+    //   product_interest: rowData["Product Interest"] || null,
+    //   region: rowData["Region"] || null,
+    //   zipcode: rowData["Zipcode"] || null,
+    //   lead_stage: rowData["Lead Stage"] || null,
+    //   next_follow_up: rowData["Next Follow-up"] ? new Date(rowData["Next Follow-up"]) : null,
+
+    // };
+
     const modelObject = {
-      lead_name: rowData["Lead Name"] || null,
-      lead_type: rowData["Lead Type"] || null,
-      lead_type_categories: rowData["Category"] || null,
+      record_id: rowData["Record Id"] || null,
+      account_owner_id: rowData["Account Owner.id"] || null,
+      account_name: rowData["Account Name"] || null,
+      account_type: rowData["Account Type"] || null,
+      parent_account_id: rowData["Parent Account.id"] || null,
       website: rowData["Website"] || null,
       phone: rowData["Phone"] || null,
-      address: rowData["Address"] || null,
-      city: rowData["City"] || null,
-      country: rowData["Country"] || null,
-      primary_contact_name: rowData["Primary Contact Name"] || null,
-      primary_contact_title: rowData["Primary Contact Title"] || null,
-      primary_contact_email: rowData["Primary Contact Email"] || null,
-      primary_contact_phone: rowData["Primary Contact Phone"] || null,
-      gpo_idn_tag: rowData["GPO/IDN Tag"] || null,
-      notes: rowData["Notes"] || null,
-      lead_source: rowData["Lead Source"] || null,
-      territory: rowData["Territory"] || null,
+      email: rowData["Email"] || null,
+      billing_street: rowData["Billing Street"] || null,
+      billing_city: rowData["Billing City"] || null,
+      billing_state: rowData["Billing State"] || null,
+      billing_code: rowData["Billing Code"] || null,
+      billing_country: rowData["Billing Country"] || null,
+      shipping_street: rowData["Shipping Street"] || null,
+      shipping_city: rowData["Shipping City"] || null,
+      shipping_state: rowData["Shipping State"] || null,
+      shipping_code: rowData["Shipping Code"] || null,
+      shipping_country: rowData["Shipping Country"] || null,
+      ship_to_address: rowData["Ship To Address"] || null,
+      ship_to_city: rowData["Ship to City"] || null,
+      ship_to_postal_code: rowData["Ship to Postal Code"] || null,
+      shipped_to_state: rowData["Shipped to State"] || null,
+      billed_to_state: rowData["Billed to State"] || null,
+      territories: rowData["Territories"] || null,
+      idn_parent: rowData["IDN/Parent"] || null,
+      group_purchasing_organization: rowData["Group Purchasing Organization"] || null,
+      price_list: rowData["Price List"] || null,
+      net_payment_terms: rowData["Net Payment Terms"] || null,
       potential_value: rowData["Potential Value"] ? parseFloat(rowData["Potential Value"]) : null,
+      primary_contact_name: rowData["Contact Person"] || null,
       designation: rowData["Designation"] || null,
       alternate_phone: rowData["Alternate Phone"] || null,
+      dea_lic_num: rowData["DEA Lic Num"] || null,
+      dea_expiration: rowData["DEA Expiration"] ? new Date(rowData["DEA Expiration"]) : null,
+      pharmacy_lic_num: rowData["Pharmacy Lic Num"] || null,
+      pharmacy_expiration: rowData["Pharmacy Expiration"] ? new Date(rowData["Pharmacy Expiration"]) : null,
+      medical_license_number: rowData["Medical License Number"] || null,
+      medical_license_expiration_date: rowData["Medical License Expiration Date"] ? new Date(rowData["Medical License Expiration Date"]) : null,
+      npi_lic_num: rowData["NPI Lic Num"] || null,
+      npi_expiration: rowData["NPI Expiration"] ? new Date(rowData["NPI Expiration"]) : null,
+      primary_specialty: rowData["Primary Specialty"] || null,
       industry: rowData["Industry"] || null,
       product_interest: rowData["Product Interest"] || null,
-      region: rowData["Region"] || null,
-      zipcode: rowData["Zipcode"] || null,
-      lead_stage: rowData["Lead Stage"] || null,
-      next_follow_up: rowData["Next Follow-up"] ? new Date(rowData["Next Follow-up"]) : null,
-    
+      onboarding_date: rowData["Onboarding Date"] ? new Date(rowData["Onboarding Date"]) : null,
+      lead_source: rowData["Lead Source"] || null,
+      notes: rowData["Notes"] || null,
     };
 
+    console.log("modelObject" , modelObject)
+
     data.push(modelObject);
-    
+
   });
 
   return data;

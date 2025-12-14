@@ -8,6 +8,8 @@ import task from "./v1/task.route";
 import inventory from "./v1/inventory.route";
 import product from "./v1/product.route";
 import leadsRoute from "./v1/leads.route";
+import leadTypesRoute from "./v1/leadTypes.route";
+import existleadsRoute from "./v1/existsleads.route";
 
 const initializeRoutes = (app: Express) => {
   // Routes
@@ -20,6 +22,8 @@ const initializeRoutes = (app: Express) => {
   app.use("/api/product", product);
   app.use("/api/inventory", inventory);
   app.use("/api/leads", leadsRoute);
+  app.use("/api/existLeads", existleadsRoute);
+  app.use("/api/leadTypes", leadTypesRoute);
 };
 
 

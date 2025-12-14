@@ -73,12 +73,16 @@ export interface UpdateLeadDTO {
   cencora_id?: string | null;
   besse_acc_id?: string | null;
 }
+export interface CreateLeadTypeDTO {
+  name: string;
+  type: string;
+  category: string[];
+  gpo_idn_tag: string;
+}
 
-
-  export interface CreateLeadTypeDTO {
-    name: string;
-    type: string;
-    category: string[];
-    gpo_idn_tag: string;
-  }
-  
+export interface CreateLeadStageDTO {
+  roleId: string;
+  account_type: string;
+  stage_of_lead: string[];
+  userId?: string;
+}

@@ -26,7 +26,7 @@ export const syncDatabase = async () => {
   try {
     sequelize.Sequelize = Sequelize;
 
-    await sequelize.sync({ alter: true }); 
+    //await sequelize.sync({ alter: true }); 
     console.log("📦 Database synced successfully");
   } catch (err) {
     console.error("❌ Database sync failed:", err);
